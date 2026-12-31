@@ -1,0 +1,8 @@
+{
+  "enabled": false,
+  "base_url": "https://api.deepseek.com",
+  "model": "deepseek-flash",
+  "api_key": "",
+  "vision": true,
+  "max_chars": 3200
+}

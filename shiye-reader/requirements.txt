@@ -1,0 +1,12 @@
+PyMuPDF>=1.24
+python-docx>=1.1.0
+Pillow>=10.0.0
+
+# Scanned PDF text recognition (high-accuracy fallback engine)
+rapidocr_onnxruntime==1.4.4
+onnxruntime>=1.20.0
+numpy>=1.24,<3
+
+# Fast path on Windows 10/11 with a Chinese OCR language pack installed.
+# On other systems the RapidOCR fallback above is used automatically.
+winsdk==1.0.0b10; sys_platform == "win32"

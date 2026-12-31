@@ -1,0 +1,17 @@
+# ---- 随包携带的 Python 运行依赖（约 420MB，请用 requirements.txt 安装）----
+.vendor/
+
+# ---- Python 缓存 ----
+__pycache__/
+*.py[cod]
+
+# ---- 本机书库与用户数据（含上传的书籍、OCR 结果、备份）----
+library/
+
+# ---- 含 API Key 的本地配置（模板见 config/ai.example.json）----
+config/ai.json
+
+# ---- 系统杂项 ----
+.DS_Store
+Thumbs.db
+*.log

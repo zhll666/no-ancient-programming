@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="拾页 · 把 PDF、DOCX、TXT 变成可以慢慢读完的网页书">
+  <meta name="theme-color" content="#f4efe4">
+  <title>拾页 · 本地电子书阅读器</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
+</head>
+<body data-view="shelf">
+  <a class="skip-link" href="#shelfMain">跳到书架</a>
+
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 32 32">
+      <path d="M4.2 9.1c4.1-1.2 8-.4 11.8 2.4 3.8-2.8 7.7-3.6 11.8-2.4v13.8c-4.1-1.2-8-.4-11.8 2.4-3.8-2.8-7.7-3.6-11.8-2.4z"/>
+      <path d="M16 11.5v13.8"/>
+      <path d="M21.1 4.8c1.9.1 3.4 1.6 3.4 3.5-1.9-.1-3.4-1.6-3.4-3.5z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24">
+      <path d="M12 16V4.5m0 0L7.5 9M12 4.5 16.5 9"/>
+      <path d="M5 15.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-3.5"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="10.8" cy="10.8" r="6.4"/>
+      <path d="m15.7 15.7 4.8 4.8"/>
+    </symbol>
+    <symbol id="i-list" viewBox="0 0 24 24">
+      <path d="M9 7h11M9 12h11M9 17h11"/>
+      <circle cx="4.4" cy="7" r=".9" fill="currentColor" stroke="none"/>
+      <circle cx="4.4" cy="12" r=".9" fill="currentColor" stroke="none"/>
+      <circle cx="4.4" cy="17" r=".9" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24">
+      <path d="M6.5 5.2V20l5.5-3.5 5.5 3.5V5.2a1.2 1.2 0 0 0-1.2-1.2H7.7a1.2 1.2 0 0 0-1.2 1.2z"/>
+    </symbol>
+    <symbol id="i-bookmark-plus" viewBox="0 0 24 24">
+      <path d="M6.5 5.2V20l5.5-3.5 5.5 3.5V5.2a1.2 1.2 0 0 0-1.2-1.2H7.7a1.2 1.2 0 0 0-1.2 1.2z"/>
+      <path d="M12 7.4v5.2M9.4 10h5.2"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4.5 7h15M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7"/>
+      <path d="M6.8 7l.8 11.5A1.5 1.5 0 0 0 9.1 20h5.8a1.5 1.5 0 0 0 1.5-1.5L17.2 7"/>
+      <path d="M10.2 11v5M13.8 11v5"/>
+    </symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24">
+      <path d="M19 12H5m0 0 6-6m-6 6 6 6"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2.7v2.2M12 19.1v2.2M2.7 12h2.2M19.1 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M20.1 14.1A8.4 8.4 0 0 1 9.9 3.9a8.4 8.4 0 1 0 10.2 10.2z"/>
+    </symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24">
+      <path d="M20 4C11 4 5.5 8.2 5.5 14.2c0 3 2.3 5.3 5.4 5.3C17 19.5 20 12.8 20 4z"/>
+      <path d="M4.5 20c2.5-5.4 6.2-8.8 10.8-11.2"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 7.5V12l3.1 1.9"/>
+    </symbol>
+    <symbol id="i-image" viewBox="0 0 24 24">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.6"/>
+      <circle cx="8.5" cy="9.5" r="1.5"/>
+      <path d="m4.5 17 4.3-4.1 3.4 3.1 2.7-2.4 4.6 4"/>
+    </symbol>
+    <symbol id="i-books" viewBox="0 0 24 24">
+      <path d="M4.5 5.5h3.2v14H4.5zM9.8 4.5h3.2v15H9.8z"/>
+      <path d="m15.5 5.5 3.1.8-3.4 12.8-2.6-.7"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3.4c2.6 1.7 5 2.4 7.3 2.7v6.2c0 4.2-2.8 7-7.3 8.6-4.5-1.6-7.3-4.4-7.3-8.6V6.1C7 5.8 9.4 5.1 12 3.4z"/>
+      <path d="m8.7 12.1 2.2 2.2 4.4-4.5"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.6"/>
+      <path d="m8.2 12.2 2.5 2.5 5.1-5.2"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.6"/>
+      <path d="M12 10.8v5.1M12 7.6v.2"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <path d="M10.5 4.8 2.8 18.2A1.3 1.3 0 0 0 4 20h16a1.3 1.3 0 0 0 1.2-1.8L13.5 4.8a1.7 1.7 0 0 0-3 0z"/>
+      <path d="M12 9v4.2M12 16.5v.2"/>
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 24 24">
+      <path d="M6 3.5h7l5 5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/>
+      <path d="M13 3.5v5h5M8.5 13h7M8.5 16.5h5"/>
+    </symbol>
+    <symbol id="i-chevron-up" viewBox="0 0 24 24">
+      <path d="m6 14.5 6-6 6 6"/>
+    </symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24">
+      <path d="M12 3.5c.6 4.7 2.3 6.4 7 7-4.7.6-6.4 2.3-7 7-.6-4.7-2.3-6.4-7-7 4.7-.6 6.4-2.3 7-7z"/>
+      <path d="M19 16.2c.2 1.6.8 2.2 2.4 2.4-1.6.2-2.2.8-2.4 2.4-.2-1.6-.8-2.2-2.4-2.4 1.6-.2 2.2-.8 2.4-2.4z"/>
+    </symbol>
+    <symbol id="i-feather" viewBox="0 0 24 24">
+      <path d="M19.8 4.2C11.2 4.5 6.3 8.8 5.7 15.6c-.1 1.6 1 2.9 2.7 2.7C15.2 17.7 19.5 12.8 19.8 4.2z"/>
+      <path d="M4 20c2.5-4.6 5.9-7.5 10.5-9.7"/>
+    </symbol>
+  </svg>
+
+  <header class="shelf-topbar" id="shelfTopbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/" aria-label="拾页首页">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-logo"></use></svg></span>
+        <span class="brand-text"><strong>拾页</strong><small>SHIYE READER</small></span>
+      </a>
+      <div class="topbar-right">
+        <button class="ai-top-btn" id="aiSettingsBtn" type="button" aria-haspopup="dialog" title="AI 校正设置">
+          <svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>
+          <span>AI 设置</span>
+          <span class="ai-top-dot" id="aiStatusDot" aria-hidden="true"></span>
+        </button>
+        <div class="local-note"><span class="local-dot"></span><span>本地运行，书库保存在这台电脑</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="shelfView" class="shelf-view">
+    <span id="shelfMain" tabindex="-1"></span>
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow">私人电子书架</p>
+        <h1 id="heroTitle">把一本书，<br>读成<span class="hero-em">一页一页</span>的风景。</h1>
+        <p class="hero-lead">上传 PDF、DOCX 或 TXT。拾页会替你提取文字与插图，整理目录，并记住每一次翻页。</p>
+        <div class="hero-stats" aria-label="书架统计">
+          <div class="stat">
+            <span class="stat-number" id="statBooks">—</span>
+            <span class="stat-label">本藏书</span>
+          </div>
+          <div class="stat">
+            <span class="stat-number" id="statImages">—</span>
+            <span class="stat-label">幅插图</span>
+          </div>
+          <div class="stat">
+            <span class="stat-number" id="statCharacters">—</span>
+            <span class="stat-label">字等待翻页</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="upload-wrap">
+        <div class="upload-panel" id="uploadPanel">
+          <input id="fileInput" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
+          <div class="upload-idle" id="uploadIdle" role="button" tabindex="0" aria-label="上传电子书">
+            <div class="stack-art" aria-hidden="true">
+              <span class="sheet sheet-back"></span>
+              <span class="sheet sheet-mid"></span>
+              <span class="sheet sheet-front">
+                <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+              </span>
+              <span class="stack-spark stack-spark-one"></span>
+              <span class="stack-spark stack-spark-two"></span>
+            </div>
+            <div class="upload-copy">
+              <h2>把新书放上书架</h2>
+              <p>拖拽文件到这里，或<span class="upload-link">从电脑选择</span></p>
+              <div class="format-chips" aria-label="支持的文件格式">
+                <span class="format-chip">PDF</span>
+                <span class="format-chip">DOCX</span>
+                <span class="format-chip">TXT</span>
+                <span class="format-chip format-chip-light">最大 250 MB</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="upload-active" id="uploadActive" hidden aria-live="polite">
+            <div class="upload-file-icon" id="uploadFileIcon">PDF</div>
+            <div class="upload-file-body">
+              <div class="upload-file-top">
+                <strong id="uploadFileName">文件名</strong>
+                <span id="uploadPercent">0%</span>
+              </div>
+              <p class="upload-status" id="uploadStatus">正在上传…</p>
+              <div class="upload-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="uploadProgressTrack">
+                <span id="uploadBar"></span>
+              </div>
+            </div>
+          </div>
+          <div class="upload-success" id="uploadSuccess" hidden>
+            <span class="success-medallion"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+            <div>
+              <strong id="uploadSuccessTitle">已经放上书架</strong>
+              <p id="uploadSuccessDesc">文字、目录和插图都整理好了。</p>
+            </div>
+          </div>
+        </div>
+        <div class="ai-quick" id="aiQuick">
+          <div class="ai-quick-main">
+            <span class="ai-quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg></span>
+            <div>
+              <strong>AI 校正</strong>
+              <p id="aiQuickStatus">未开启</p>
+            </div>
+          </div>
+          <div class="ai-quick-actions">
+            <button class="ai-quick-settings" id="aiQuickSettings" type="button">设置</button>
+            <label class="switch" title="开启或关闭 AI 校正">
+              <input id="aiQuickToggle" type="checkbox" aria-label="AI 校正">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+        <p class="privacy-line" id="privacyLine"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><span id="privacyText">所有解析都在本机完成，文件不会上传到云端。</span></p>
+      </div>
+    </section>
+
+    <section class="shelf-section" aria-labelledby="shelfTitle">
+      <div class="shelf-heading">
+        <div>
+          <p class="section-kicker">LIBRARY</p>
+          <h2 id="shelfTitle">我的书架</h2>
+        </div>
+        <div class="shelf-tools">
+          <label class="search-box">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <span class="sr-only">搜索书架</span>
+            <input id="searchInput" type="search" placeholder="搜索书名或作者" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="sort-box">
+            <span class="sr-only">排序方式</span>
+            <select id="sortSelect">
+              <option value="recent">最近导入</option>
+              <option value="title">按书名</option>
+              <option value="progress">阅读进度</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="shelf-loading" id="shelfLoading" aria-hidden="true">
+        <div class="skeleton-card">
+          <div class="skeleton-cover shimmer"></div>
+          <div class="skeleton-line shimmer"></div>
+          <div class="skeleton-line short shimmer"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-cover shimmer"></div>
+          <div class="skeleton-line shimmer"></div>
+          <div class="skeleton-line short shimmer"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-cover shimmer"></div>
+          <div class="skeleton-line shimmer"></div>
+          <div class="skeleton-line short shimmer"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-cover shimmer"></div>
+          <div class="skeleton-line shimmer"></div>
+          <div class="skeleton-line short shimmer"></div>
+        </div>
+      </div>
+
+      <div class="books-grid" id="booksGrid" aria-live="polite"></div>
+
+      <div class="empty-shelf" id="emptyShelf" hidden>
+        <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-books"></use></svg></div>
+        <h3 id="emptyTitle">书架还空着</h3>
+        <p id="emptyText">把第一本 PDF、DOCX 或 TXT 放进来，拾页会替你整理成可以慢慢读的网页书。</p>
+        <button class="btn btn-primary" id="emptyUploadBtn" type="button" data-action="upload">
+          <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg><span id="emptyActionLabel">上传第一本书</span>
+        </button>
+      </div>
+
+      <div class="no-results" id="noResults" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <h3>没有找到匹配的书</h3>
+        <p>换一个书名或作者试试看。</p>
+        <button class="text-btn" id="clearSearchBtn" type="button">清除搜索</button>
+      </div>
+    </section>
+
+    <footer class="shelf-footer">
+      <span>拾页 · 一页一页，把书读完</span>
+      <span>书库保存在本机 <code>library/</code> 文件夹</span>
+    </footer>
+  </main>
+
+  <section class="reader-view" id="readerView" data-theme="paper" aria-label="阅读器" hidden>
+    <header class="reader-header">
+      <div class="reader-header-left">
+        <button class="reader-back" id="backToShelfBtn" type="button" aria-label="返回书架" title="返回书架">
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+          <span class="reader-back-label">书架</span>
+        </button>
+      </div>
+      <div class="reader-heading">
+        <h1 id="readerBookTitle">正在打开…</h1>
+        <p id="readerChapterLabel">&nbsp;</p>
+      </div>
+      <div class="reader-actions">
+        <button class="reader-btn" id="tocToggleBtn" type="button" aria-label="显示或隐藏目录" aria-expanded="true" title="显示或隐藏目录">
+          <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg>
+          <span class="btn-label">目录</span>
+        </button>
+        <button class="reader-btn reader-btn-accent" id="addBookmarkBtn" type="button" aria-label="在当前位置添加书签" title="添加书签">
+          <svg class="icon" aria-hidden="true"><use href="#i-bookmark-plus"></use></svg>
+          <span class="btn-label">添加书签</span>
+        </button>
+        <button class="reader-btn" id="bookmarksToggleBtn" type="button" aria-label="查看书签" title="查看书签">
+          <svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>
+          <span class="btn-label">书签</span>
+          <span class="count-badge" id="headerBookmarkCount">0</span>
+        </button>
+        <span class="font-stepper" aria-label="调整字号">
+          <button id="fontSmallerBtn" type="button" aria-label="减小字号" title="减小字号">A−</button>
+          <button id="fontLargerBtn" type="button" aria-label="增大字号" title="增大字号">A+</button>
+        </span>
+        <button class="reader-btn" id="themeToggleBtn" type="button" aria-label="切换阅读主题" title="切换阅读主题">
+          <svg class="icon" aria-hidden="true" id="themeIcon"><use href="#i-sun"></use></svg>
+          <span class="btn-label" id="themeLabel">纸白</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="reader-progress" aria-hidden="true">
+      <div class="reader-progress-track"><div class="reader-progress-fill" id="readingProgressBar"></div></div>
+      <div class="bookmark-ticks" id="bookmarkTicks"></div>
+    </div>
+
+    <div class="reader-body">
+      <aside class="reader-sidebar" id="readerSidebar" aria-label="阅读导航">
+        <div class="sidebar-tabs" role="tablist" aria-label="阅读导航">
+          <button class="sidebar-tab is-active" id="tocTabBtn" type="button" role="tab" aria-selected="true" aria-controls="tocPanel" data-panel="toc">
+            <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg>
+            目录 <span class="count-badge" id="tocCount">0</span>
+          </button>
+          <button class="sidebar-tab" id="bookmarksTabBtn" type="button" role="tab" aria-selected="false" aria-controls="bookmarksPanel" data-panel="bookmarks">
+            <svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>
+            书签 <span class="count-badge" id="sidebarBookmarkCount">0</span>
+          </button>
+        </div>
+        <div class="sidebar-panel" id="tocPanel" role="tabpanel" aria-labelledby="tocTabBtn"></div>
+        <div class="sidebar-panel" id="bookmarksPanel" role="tabpanel" aria-labelledby="bookmarksTabBtn" hidden></div>
+      </aside>
+      <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="关闭导航"></button>
+      <main class="reader-main" id="readerMain" tabindex="-1">
+        <article class="book-content" id="bookContent"></article>
+      </main>
+      <button class="to-top" id="toTopBtn" type="button" aria-label="回到顶部" title="回到顶部" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron-up"></use></svg>
+      </button>
+    </div>
+
+    <div class="reader-loading" id="readerLoading" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <p>正在翻开这本书…</p>
+    </div>
+  </section>
+
+  <dialog class="app-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="modal-body">
+      <div class="modal-icon" id="confirmIcon"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg></div>
+      <h2 id="confirmTitle">确认操作</h2>
+      <p id="confirmMessage">确定要继续吗？</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="confirmCancelBtn" type="button">取消</button>
+      <button class="btn btn-danger" id="confirmOkBtn" type="button">删除</button>
+    </div>
+  </dialog>
+
+  <dialog class="app-dialog ai-dialog" id="aiSettingsDialog" aria-labelledby="aiSettingsTitle">
+    <form id="aiSettingsForm" novalidate>
+      <div class="modal-head">
+        <div class="modal-icon modal-icon-green"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg></div>
+        <div>
+          <h2 id="aiSettingsTitle">AI 校正设置</h2>
+          <p>本地先提取文字，再调用你的云端模型校正错字、版面与公式。</p>
+        </div>
+      </div>
+      <div class="ai-settings-body">
+        <label class="switch-row">
+          <span>
+            <strong>启用 AI 校正</strong>
+            <small>开启后，新上传的书会在本地提取完成后自动进行云端校正。</small>
+          </span>
+          <span class="switch">
+            <input id="aiEnabledInput" type="checkbox">
+            <span class="switch-track"></span>
+          </span>
+        </label>
+        <label class="field">
+          <span>接口地址（OpenAI 兼容）</span>
+          <input id="aiBaseUrlInput" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.deepseek.com">
+        </label>
+        <div class="ai-field-pair">
+          <label class="field">
+            <span>模型</span>
+            <input id="aiModelInput" type="text" autocomplete="off" spellcheck="false" placeholder="deepseek-chat">
+          </label>
+          <label class="field">
+            <span>API Key</span>
+            <input id="aiKeyInput" type="password" autocomplete="new-password" spellcheck="false" placeholder="尚未设置">
+          </label>
+        </div>
+        <label class="switch-row switch-row-small">
+          <span>
+            <strong>发送原页图像（视觉模型）</strong>
+            <small>扫描书会把每一页的图片和 OCR 文字一起发送。公式和复杂版面会更准确；需要模型支持图片输入。</small>
+          </span>
+          <span class="switch">
+            <input id="aiVisionInput" type="checkbox">
+            <span class="switch-track"></span>
+          </span>
+        </label>
+        <p class="ai-settings-note" id="aiSettingsNote">API Key 只保存在本机的 <code>config/ai.json</code>，不会写入书籍文件。关闭 AI 时，解析完全在本机完成。</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="aiTestBtn" type="button">测试连接</button>
+        <button class="btn btn-ghost" id="aiCancelBtn" type="button">取消</button>
+        <button class="btn btn-primary" id="aiSaveBtn" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="app-dialog bookmark-dialog" id="bookmarkDialog" aria-labelledby="bookmarkDialogTitle">
+    <form id="bookmarkForm" novalidate>
+      <div class="modal-head">
+        <div class="modal-icon modal-icon-green"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg></div>
+        <div>
+          <h2 id="bookmarkDialogTitle">留下一个书签</h2>
+          <p>回到这里时，拾页会把你带到同一处。</p>
+        </div>
+      </div>
+      <div class="bookmark-location">
+        <div class="bookmark-location-top">
+          <span id="bookmarkChapterPreview">刚刚读到的地方</span>
+          <span id="bookmarkPercentPreview">0%</span>
+        </div>
+        <p class="bookmark-snippet" id="bookmarkSnippetPreview"></p>
+      </div>
+      <label class="field">
+        <span>书签名称</span>
+        <input id="bookmarkLabelInput" type="text" maxlength="60" autocomplete="off" placeholder="例如：这段写得很好的地方">
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="bookmarkCancelBtn" type="button">取消</button>
+        <button class="btn btn-primary" id="bookmarkSaveBtn" type="submit">
+          <svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>保存书签
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="插图预览" hidden>
+    <button class="lightbox-close" id="lightboxCloseBtn" type="button" aria-label="关闭插图预览" title="关闭（Esc）">
+      <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+    <figure class="lightbox-figure">
+      <img id="lightboxImage" src="" alt="">
+      <figcaption id="lightboxCaption"></figcaption>
+    </figure>
+  </div>
+
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true" hidden>
+    <div class="drop-overlay-card">
+      <div class="drop-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg></div>
+      <h2>松手，把书放上书架</h2>
+      <p>支持 PDF、DOCX 和 TXT，文件只留在这台电脑</p>
+    </div>
+  </div>
+
+  <section class="task-dock" id="taskDock" hidden aria-live="polite">
+    <button class="task-close" id="taskCloseBtn" type="button" aria-label="关闭处理进度" title="关闭处理进度">
+      <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+    <header class="task-head">
+      <span class="task-file-icon" id="taskFileIcon">PDF</span>
+      <div class="task-file-copy">
+        <strong id="taskFileName">文件名</strong>
+        <span id="taskFileMeta"></span>
+      </div>
+    </header>
+    <div class="task-visual">
+      <div class="task-document" id="taskDocument" aria-hidden="true">
+        <span class="task-page task-page-back"></span>
+        <span class="task-page task-page-mid"></span>
+        <span class="task-page task-page-front"></span>
+        <span class="task-scan-beam"></span>
+      </div>
+      <div class="task-stages" id="taskStages"></div>
+    </div>
+    <div class="task-progress-row">
+      <span id="taskStageLabel">本地提取</span>
+      <span id="taskPercent">0%</span>
+    </div>
+    <div class="task-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="taskProgressTrack">
+      <span id="taskBar"></span>
+    </div>
+    <p class="task-message" id="taskMessage">准备中…</p>
+    <div class="task-actions">
+      <button class="btn btn-ghost task-cancel" id="taskCancelBtn" type="button" hidden>中断任务</button>
+      <button class="btn btn-primary task-action" id="taskActionBtn" type="button" hidden></button>
+    </div>
+  </section>
+
+  <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+
+  <script src="/static/vendor/katex/katex.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
